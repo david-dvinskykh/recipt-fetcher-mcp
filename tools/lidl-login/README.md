@@ -64,13 +64,15 @@ Call `receipts_login` for provider **lidl** with that value as `refresh_token`
 | `--country` | `LIDL_COUNTRY` | `PL` | two-letter account country |
 | `--language` | `LIDL_LANGUAGE` | `pl` | item-name language |
 | `--headless` | `LIDL_HEADLESS=1` | off | run without a window (not recommended — you can't solve the captcha) |
+| `--chrome` | — | off | use the installed Google Chrome instead of downloading Chromium |
+| `--copy` | — | off | macOS: put the token on the clipboard and never print it |
 
 ## If it doesn't finish
 
 - **The form looks different / auto-fill stopped:** just type into the visible
   browser yourself. The helper only automates the parts it recognises; the
   capture + token exchange still work however you sign in.
-- **Timeout after 5 minutes:** the login didn't reach the app callback. Re-run
+- **Timeout after 15 minutes:** the login didn't reach the app callback. Re-run
   and complete the steps in the window; make sure you finish the 2FA prompt.
 - **`no refresh_token in the response`:** the account may need to accept updated
   legal terms — do that in the browser once (in the app or on lidlplus.com),

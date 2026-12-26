@@ -30,7 +30,10 @@
 //   --country   / LIDL_COUNTRY     two-letter account country (default PL)
 //   --language  / LIDL_LANGUAGE    item-name language     (default pl)
 //   --headless  / LIDL_HEADLESS=1  run headless (NOT recommended: captcha)
+//   --chrome                       use the installed Google Chrome, no browser download
+//   --copy                         macOS: put the token on the clipboard, never print it
 
+import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
@@ -48,6 +51,8 @@ const { values } = parseArgs({
     country: { type: "string" },
     language: { type: "string" },
     headless: { type: "boolean" },
+    chrome: { type: "boolean" },
+    copy: { type: "boolean" },
   },
 });
 
@@ -161,11 +166,11 @@ async function exchange(code) {
 
 async function main() {
   log(`country=${country} language=${language} headless=${headless}`);
-  const browser = await chromium.launch({ headless });
+  const browser = await chromium.launch({ headless, ...(values.chrome && { channel: "chrome" }) });
   const context = await browser.newContext({ locale: `${language}-${country}` });
   const page = await context.newPage();
 
-  const codePromise = waitForCode(context, page, 5 * 60 * 1000);
+  const codePromise = waitForCode(context, page, 15 * 60 * 1000);
 
   log("opening the Lidl login page…");
   await page.goto(authorizeURL, { waitUntil: "domcontentloaded" }).catch(() => {});
@@ -178,7 +183,14 @@ async function main() {
   const tokens = await exchange(code);
   await browser.close();
 
-  if (!tokens.refresh_token) throw new Error(`no refresh_token in the response: ${JSON.stringify(tokens)}`);
+  if (!tokens.refresh_token) throw new Error(`no refresh_token in the response, only: ${Object.keys(tokens).join(", ")}`);
+
+  if (values.copy) {
+    const { status, error } = spawnSync("pbcopy", { input: tokens.refresh_token });
+    if (status !== 0) throw new Error(`cannot copy the token: ${error?.message ?? `pbcopy exited with ${status}`}`);
+    log("the refresh token is on the clipboard; paste it into the refresh_token field");
+    return;
+  }
 
   console.log("\n=== Lidl Plus refresh token ===\n");
   console.log(tokens.refresh_token);
