@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Чеки: вход в магазины",
+  "version": "1.0.0",
+  "description": "Передаёт вход в Lidl Plus и Allegro вашему серверу чеков (receipts-mcp).",
+  "minimum_chrome_version": "120",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "permissions": ["webRequest", "cookies", "storage", "alarms"],
+  "host_permissions": ["https://accounts.lidl.com/*", "https://allegro.pl/*", "https://*.allegro.pl/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"]
+}

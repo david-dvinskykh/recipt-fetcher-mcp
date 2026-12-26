@@ -7,9 +7,10 @@ package lidl
 // this flow runs in the *user's own browser* (where the captcha scores well and
 // the SMS arrives): startConnect returns the app's OAuth authorize URL for
 // MetaMCP to open in a new tab; the user logs in and the browser is redirected
-// to com.lidlplus.app://callback?code=... (which the browser can't open, so it
-// shows the URL); the user pastes that code back and resumeConnect exchanges it
-// for a refresh token — exactly the Authorization-Code + PKCE dance the app
+// to com.lidlplus.app://callback?code=... Chrome drops that redirect without
+// showing it, so the extension in extension/ reads the code from the response
+// (DevTools → Network is the manual way). resumeConnect exchanges the code for a
+// refresh token — exactly the Authorization-Code + PKCE dance the app
 // does. The tools/lidl-login helper automates the same thing locally.
 //
 // The flow is stateless: the PKCE verifier and the resolved country/language
@@ -82,10 +83,10 @@ func (p *Provider) startConnect(ctx context.Context, fields map[string]string) (
 		OK:       false,
 		Message:  "Log in to Lidl Plus in the tab that opens",
 		Next: &provider.LoginNext{
-			Prompt:  "A Lidl login tab opened — sign in there (solve the captcha and enter the SMS code). When done, your browser tries to open a link starting with com.lidlplus.app://callback?code=… and shows an error — that is expected. Paste that whole address (or just the code= value) here.",
+			Prompt:  "A Lidl login tab opened: sign in there (solve the captcha and enter the SMS code). With the receipts login extension installed, the page then shows the code with a copy button; paste it here. Without the extension the page just stays as it is: before signing in, open DevTools (F12) → Network and tick Preserve log, then find the last request named callback and paste its Location response header here.",
 			OpenURL: authorize,
 			Fields: []provider.Field{
-				{Name: "code", Description: "the code from the com.lidlplus.app://callback address after you log in (the whole URL is fine)", Required: true, Secret: false},
+				{Name: "code", Description: "the code, or the whole com.lidlplus.app://callback?code=… address", Required: true, Secret: false},
 			},
 			Continuation: encodeContinuation(verifier, country, language),
 		},
@@ -102,7 +103,7 @@ func (p *Provider) resumeConnect(ctx context.Context, continuation string, field
 	}
 	code := parseCode(fields["code"])
 	if code == "" {
-		return provider.LoginResult{}, errors.New("lidl: no code found — paste the com.lidlplus.app://callback address (or its code= value) from your browser")
+		return provider.LoginResult{}, errors.New("lidl: no code found — paste the code, or the whole com.lidlplus.app://callback?code=… address")
 	}
 
 	refresh, err := p.exchangeCode(ctx, code, verifier)
