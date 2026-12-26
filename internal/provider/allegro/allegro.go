@@ -79,7 +79,7 @@ func (p *Provider) Status(ctx context.Context) provider.Status {
 		},
 		Notes: []string{
 			"Allegro's public OAuth API only exposes seller orders, so the buyer list is read with a browser session cookie",
-			"Connect logs you in through your own browser: an Allegro login tab opens, then you paste back your session Cookie — no local tooling needed",
+			"the receipts login extension for Chrome sends the session cookie and keeps it fresh; without it, Connect opens an Allegro login tab and you paste the Cookie back",
 			"the cookie expires (typically within days); when it does, receipts come from e-mail until you log in again",
 		},
 	}
@@ -97,7 +97,7 @@ func (p *Provider) Login(ctx context.Context, fields map[string]string) (provide
 			OK:       false,
 			Message:  "Log in to Allegro in the tab that opens",
 			Next: &provider.LoginNext{
-				Prompt:  "An Allegro login tab opened — sign in there. Then open your browser's DevTools (F12) → Application → Cookies → https://allegro.pl, and paste the Cookie here (at least QXLSESSID and wdctx, as \"QXLSESSID=…; wdctx=…\"). From the Network tab you can instead copy a request's whole Cookie header.",
+				Prompt:  "The easy way is the receipts login extension, which sends the session by itself. By hand: sign in in the Allegro tab that opened, then open your browser's DevTools (F12) → Application → Cookies → https://allegro.pl, and paste the Cookie here (at least QXLSESSID and wdctx, as \"QXLSESSID=…; wdctx=…\"). From the Network tab you can instead copy a request's whole Cookie header.",
 				OpenURL: loginURL,
 				Fields: []provider.Field{
 					{Name: "cookie", Description: "the allegro.pl session Cookie, e.g. \"QXLSESSID=…; wdctx=…\"", Required: true, Secret: true},

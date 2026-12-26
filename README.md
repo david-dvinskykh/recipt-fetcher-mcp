@@ -110,11 +110,14 @@ were stored.
 
 Lidl's login page is guarded by reCAPTCHA Enterprise + Akamai and finishes with
 an SMS/e-mail 2FA code, so it needs a real browser and can't be done
-server-side. The easiest way is **Connect in MetaMCP**: click Connect for Lidl
-and a Lidl login tab opens in *your* browser (where the captcha and SMS work);
-sign in, then paste back the `code` from the `com.lidlplus.app://callback`
-address your browser shows — the server exchanges it for a refresh token. Only
-`country` (default PL) is needed up front.
+server-side. The easiest way is the [Chrome extension](extension/README.md):
+press Connect for Lidl and sign in in the tab it opens. It reads the code from
+the final `com.lidlplus.app://callback` redirect, which Chrome itself drops
+without showing, and passes it to the server for a refresh token.
+
+**Connect in MetaMCP** works too: with the extension installed the login tab
+ends on a page with the code to copy; without it, take the code from DevTools →
+Network → the last `callback` request → `Location`.
 
 Prefer the command line? Get the **refresh token** once with the bundled
 helper and paste it as `refresh_token`:
@@ -146,7 +149,8 @@ this is a one-time step unless you log out of the app everywhere.
 Allegro's buyer orders need a logged-in **session cookie** (the app's OAuth path
 is bot-protected by DataDome, so it can't be reproduced server-side — see
 [docs/reverse-engineering.md](docs/reverse-engineering.md)). The easiest way is
-**Connect in MetaMCP**: click Connect for Allegro and an Allegro login tab opens
+the [Chrome extension](extension/README.md): it sends the session cookie and
+sends it again whenever it changes. By hand, use **Connect in MetaMCP**: click Connect for Allegro and an Allegro login tab opens
 in *your* browser (where DataDome and the captcha work); sign in, then paste
 back your session `Cookie` (from DevTools → Application → Cookies → allegro.pl,
 or a request's `Cookie` header in the Network tab).

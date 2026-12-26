@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Чеки: настройки</title><link rel="stylesheet" href="style.css"></head>
+<body class="page">
+  <h1>Куда передавать вход</h1>
+  <form id="form">
+    <label>Адрес MCP в MetaMCP, где подключены чеки
+      <input name="endpoint" type="url" required placeholder="https://…/metamcp/…/mcp">
+    </label>
+    <label>Ключ API из MetaMCP
+      <input name="apiKey" type="password" required autocomplete="off">
+    </label>
+    <button>Сохранить</button>
+    <p class="status" id="result" role="status"></p>
+  </form>
+  <p>Ключ хранится только в этом браузере и отправляется только по этому адресу.</p>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
